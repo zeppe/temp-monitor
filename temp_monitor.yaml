@@ -1,0 +1,60 @@
+esphome:
+  name: temp-monitor
+  friendly_name: Temperature Monitor
+
+esp32:
+  board: esp32-c3-devkitm-1
+  # Or for ESP8266/Wemos D1 Mini, replace the esp32: block with:
+  # esp8266:
+  #   board: d1_mini
+
+wifi:
+  ssid: "<name>"
+  password: "<pass>"
+  fast_connect: true
+  output_power: 8.5
+  
+  # Optional: static IP for reliability
+  # manual_ip:
+  #   static_ip: 192.168.1.100
+  #   gateway: 192.168.1.1
+  #   subnet: 255.255.255.0
+
+# Enable logging
+logger:
+  level: DEBUG
+
+# Enable Home Assistant API (optional, can disable if only using MQTT)
+api:
+  reboot_timeout: 0s
+
+# OTA updates so you can reflash wirelessly
+ota:
+  platform: esphome
+
+# MQTT configuration
+mqtt:
+  broker: 192.168.8.126 # heian
+  port: 1883
+  # username: mqtt_user  # If you set up authentication
+  # password: mqtt_pass
+
+# Dallas/DS18B20 sensor setup
+one_wire:
+  - platform: gpio
+    pin: GPIO4
+
+sensor:
+  - platform: dallas_temp
+    address: 0xda000000b4047428 # First sensor address
+    name: "Pipe Temperature 1"
+    update_interval: 30s
+    filters:
+      - filter_out: nan
+
+  - platform: dallas_temp
+    address: 0xe0000000b9aca628 # Second sensor address
+    name: "Pipe Temperature 2"
+    update_interval: 30s
+    filters:
+      - filter_out: nan
